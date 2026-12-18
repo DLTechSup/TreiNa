@@ -35,11 +35,32 @@ const gifPorVideo = new Map<string, string>();
 for (const [gif, video] of Object.entries(equivalencias)) if (!gifPorVideo.has(video)) gifPorVideo.set(video, gif);
 export const gifDoVideo = (id: string) => gifPorVideo.get(id);
 const gifs = listaExercicios as Exercicio[];
-/** Lista que aparece no app: todos os vídeos + os GIFs que não têm vídeo equivalente. */
-export const exercicios: Exercicio[] = [...exerciciosVideo, ...gifs.filter((e) => !equivalencias[e.id])];
+/** Lista que aparece no app: só os exercícios com vídeo da execução. */
+export const exercicios: Exercicio[] = exerciciosVideo;
+
+// GIF sem vídeo igual -> o vídeo mais parecido (mesmo grupo e movimento; senão, mesmo grupo).
+// Usado só nas sugestões prontas; treinos e histórico já salvos continuam com o exercício de antes.
+const parecido = new Map<string, string>(Object.entries({
+  'agachamento-bulgaro-com-halteres': 'v-afundo-com-halteres',
+  'desenvolvimento-de-ombro-no-banco-com-halteres': 'v-desenvolvimento-sentado-com-halteres-pegada-neutra',
+  'elevacao-lateral-na-maquina': 'v-elevacao-lateral-unilateral-com-halteres',
+  'face-pull': 'v-crucifixo-inverso-na-polia-alta',
+  'gluteo-coice-na-maquina': 'v-gluteos-coice-na-polia',
+}));
+for (const g of gifs) {
+  if (parecido.has(g.id)) continue;
+  if (equivalencias[g.id]) continue;
+  const igual = (e: Exercicio) => e.grupo === g.grupo && e.padrao === g.padrao;
+  const v = exerciciosVideo.find((e) => igual(e) && e.equipamento === g.equipamento)
+    ?? exerciciosVideo.find(igual)
+    ?? exerciciosVideo.find((e) => e.grupo === g.grupo);
+  if (v) parecido.set(g.id, v.id);
+}
+/** Para sugestões: sempre um exercício com vídeo. */
+export const paraVideo = (id: string) => equivalencias[id] ?? parecido.get(id) ?? id;
 export const programas = (listaProgramas as Programa[]).map((p) => ({
   ...p,
-  dias: p.dias.map((d) => ({ ...d, exercicios: d.exercicios.map((x) => ({ ...x, id: trocarPorVideo(x.id) })) })),
+  dias: p.dias.map((d) => ({ ...d, exercicios: d.exercicios.map((x) => ({ ...x, id: paraVideo(x.id) })) })),
 }));
 
 // porId também acha GIFs que saíram da lista (treinos e histórico antigos continuam funcionando)
