@@ -9,6 +9,7 @@ import { ToqueTelaCheia } from '@/components/TelaCheia';
 import { Botao, BotaoIcone, Miniatura, TopoVoltar } from '@/components/ui';
 import { cores, fontes, raio } from '@/constants/tema';
 import { porId, variacoes } from '@/data';
+import { gruposDe, nomeAuto } from '@/data/planos';
 import { NOMES_DIAS, novoId, useDados } from '@/db/banco';
 
 export default function FichaExercicio() {
@@ -26,6 +27,8 @@ export default function FichaExercicio() {
 }
 
 function Ficha({ id }: { id: string }) {
+  const { dia: diaParam } = useLocalSearchParams<{ dia?: string }>();
+  const diaMontar = Number(diaParam) >= 1 && Number(diaParam) <= 7 ? Number(diaParam) : null;
   const router = useRouter();
   const e = porId(id)!;
   const { favoritos, alternarFavorito, semana, salvarDia } = useDados();
@@ -34,12 +37,10 @@ function Ficha({ id }: { id: string }) {
   const adicionarNoDia = async (dia: number) => {
     const d = semana[dia - 1];
     const tempo = e.medida === 'tempo';
-    await salvarDia({
-      ...d,
-      nome: d.nome || e.grupo,
-      grupos: d.grupos.includes(e.grupo) ? d.grupos : [...d.grupos, e.grupo],
-      itens: [...d.itens, { id: novoId(), exercicio_id: e.id, series: 3, repeticoes: tempo ? '30 s' : '12', carga: null, descanso: 60 }],
-    });
+    const itens = [...d.itens, { id: novoId(), exercicio_id: e.id, series: 3, repeticoes: tempo ? '30 s' : '12', carga: null, descanso: 60 }];
+    const g = gruposDe(itens.map((i) => i.exercicio_id));
+    const autoAntes = nomeAuto(d.grupos.length ? d.grupos : gruposDe(d.itens.map((i) => i.exercicio_id)));
+    await salvarDia({ ...d, nome: !d.nome.trim() || d.nome === autoAntes ? nomeAuto(g) : d.nome, grupos: g, itens });
     setEscolherDia(false);
     setAdicionado(NOMES_DIAS[dia]);
   };
@@ -75,8 +76,15 @@ function Ficha({ id }: { id: string }) {
             {e.secundarios.length > 0 && <Info rotulo="Também trabalha" valor={e.secundarios.join(', ')} />}
             {e.foco ? <Info rotulo="Foco feminino" valor={e.foco} /> : null}
           </View>
-          <Botao texto={adicionado ? `Adicionado ao treino de ${adicionado.toLowerCase()} ✓` : '+ Adicionar ao meu treino'}
-            tipo={adicionado ? 'contorno' : 'principal'} onPress={() => setEscolherDia(true)} />
+          {diaMontar && !adicionado ? (
+            <>
+              <Botao texto={`+ Adicionar na ${NOMES_DIAS[diaMontar].toLowerCase()}`} onPress={() => adicionarNoDia(diaMontar)} />
+              <Text style={s.outroDia} onPress={() => setEscolherDia(true)}>Pôr em outro dia</Text>
+            </>
+          ) : (
+            <Botao texto={adicionado ? `Adicionado no treino de ${adicionado.toLowerCase()} ✓` : '+ Adicionar ao meu treino'}
+              tipo={adicionado ? 'contorno' : 'principal'} onPress={() => setEscolherDia(true)} />
+          )}
         </View>
 
         <View style={s.cartao}>
@@ -111,7 +119,7 @@ function Ficha({ id }: { id: string }) {
               ))}
             </View>
             {lista.length > 6 && (
-              <Text style={s.verTodas} onPress={() => router.navigate({ pathname: '/biblioteca', params: { grupo: e.grupo } })}>
+              <Text style={s.verTodas} onPress={() => router.navigate({ pathname: '/montar', params: { grupo: e.grupo, t: String(Date.now()) } })}>
                 Ver todos os exercícios de {e.grupo}
               </Text>
             )}
@@ -152,6 +160,7 @@ const s = StyleSheet.create({
   infoRotulo: { fontFamily: fontes.regular, fontSize: 13, color: cores.texto2 },
   infoValor: { flex: 1, textAlign: 'right', fontFamily: fontes.semi, fontSize: 13, color: cores.texto },
   gradeVar: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  outroDia: { textAlign: 'center', fontFamily: fontes.semi, fontSize: 13, color: cores.roxoTexto, padding: 6 },
   verTodas: { fontFamily: fontes.semi, fontSize: 13, color: cores.roxoTexto, paddingVertical: 4 },
   modalFundo: { flex: 1, backgroundColor: 'rgba(22,22,29,0.5)', justifyContent: 'flex-end', alignItems: 'center' },
   modalPainel: { width: '100%', maxWidth: 560, backgroundColor: cores.cartao, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 28, gap: 6 },
