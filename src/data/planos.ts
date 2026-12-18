@@ -84,6 +84,13 @@ export function minutosEstimados(itens: Pick<ItemPlano, 'series' | 'repeticoes' 
   return Math.max(5, Math.round(s / 60 / 5) * 5);
 }
 
+/** Nome automático a partir dos grupos: "Pernas e Glúteos", "Peito, Tríceps e Ombros". */
+export function nomeAuto(g: string[]) {
+  if (!g.length) return '';
+  if (g.length === 1) return g[0];
+  return `${g.slice(0, -1).join(', ')} e ${g[g.length - 1]}`;
+}
+
 /** Grupos musculares de uma lista de exercícios (na ordem em que aparecem). */
 export function gruposDe(ids: string[]) {
   const g: string[] = [];
