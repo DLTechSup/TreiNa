@@ -72,7 +72,7 @@ const escuro: { [K in keyof typeof claro]: string } = {
   textoClaro: '#FFFFFF',
   textoClaro2: '#C9BCC8',
   roxo: '#B33A1C',
-  roxoEscuro: '#952F15',
+  roxoEscuro: '#FFB08F',
   roxoTexto: '#FF9D76',
   lilas: '#3A2430',
   lima: '#FF8A5C',
