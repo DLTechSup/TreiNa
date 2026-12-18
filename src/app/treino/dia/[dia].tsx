@@ -5,22 +5,14 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { Icone } from '@/components/Icone';
 import { Confirmar, Contador } from '@/components/pecas';
-import { SeletorExercicios } from '@/components/SeletorExercicios';
-import { Botao, Chip, Miniatura, TopoVoltar } from '@/components/ui';
+import { Botao, Miniatura, TopoVoltar } from '@/components/ui';
 import { cores, fontes, raio } from '@/constants/tema';
-import { grupos as todosGrupos, porId } from '@/data';
-import { gruposDe, minutosEstimados } from '@/data/planos';
-import { NOMES_DIAS, SIGLAS_DIAS, novoId, useDados, type ItemPlano } from '@/db/banco';
+import { porId } from '@/data';
+import { gruposDe, minutosEstimados, nomeAuto } from '@/data/planos';
+import { NOMES_DIAS, SIGLAS_DIAS, useDados, type ItemPlano } from '@/db/banco';
 import { descanso as txtDescanso } from '@/lib/datas';
 
 const DESCANSOS = [30, 45, 60, 90, 120, 180];
-
-/** Nome automático a partir dos grupos: "Pernas e Glúteos", "Peitoral, Tríceps e Ombros". */
-function nomeAuto(g: string[]) {
-  if (!g.length) return '';
-  if (g.length === 1) return g[0];
-  return `${g.slice(0, -1).join(', ')} e ${g[g.length - 1]}`;
-}
 
 export default function EditarDia() {
   const router = useRouter();
@@ -29,9 +21,7 @@ export default function EditarDia() {
   const { semana, salvarDia, pronto } = useDados();
 
   const [nome, setNome] = useState('');
-  const [grupos, setGrupos] = useState<string[]>([]);
   const [itens, setItens] = useState<ItemPlano[]>([]);
-  const [seletor, setSeletor] = useState(false);
   const [limpar, setLimpar] = useState(false);
   const [salvo, setSalvo] = useState(true);
   const carregadoDia = useRef(0);
@@ -40,18 +30,19 @@ export default function EditarDia() {
   useEffect(() => {
     if (!pronto || carregadoDia.current === dia) return;
     const d = semana[dia - 1];
-    setNome(d.nome);
-    setGrupos(d.grupos);
+    // Nome automático (igual aos grupos) fica vazio aqui: assim ele acompanha os exercícios
+    const auto = d.nome === nomeAuto(d.grupos) || d.nome === nomeAuto(gruposDe(d.itens.map((i) => i.exercicio_id)));
+    setNome(auto ? '' : d.nome);
     setItens(d.itens);
     setSalvo(true);
     carregadoDia.current = dia;
   }, [pronto, dia, semana]);
 
   // Salva sozinho meio segundo depois de cada mudança
-  const nomeFinal = nome.trim() || nomeAuto(grupos.length ? grupos : gruposDe(itens.map((i) => i.exercicio_id)));
+  const grupos = useMemo(() => gruposDe(itens.map((i) => i.exercicio_id)), [itens]);
+  const nomeFinal = nome.trim() || nomeAuto(grupos);
   const salvarAgora = async () => {
-    const g = [...grupos, ...gruposDe(itens.map((i) => i.exercicio_id)).filter((x) => !grupos.includes(x))];
-    await salvarDia({ dia, nome: itens.length ? nomeFinal : nome.trim(), grupos: g, itens });
+    await salvarDia({ dia, nome: itens.length ? nomeFinal : nome.trim(), grupos, itens });
     setSalvo(true);
   };
   const salvarRef = useRef(salvarAgora);
@@ -60,7 +51,7 @@ export default function EditarDia() {
     if (carregadoDia.current !== dia || salvo) return;
     const t = setTimeout(() => { salvarRef.current(); }, 500);
     return () => clearTimeout(t);
-  }, [nome, grupos, itens, salvo, dia]);
+  }, [nome, itens, salvo, dia]);
 
   const mudou = () => setSalvo(false);
   const atualizar = (id: string, parcial: Partial<ItemPlano>) => {
@@ -78,26 +69,16 @@ export default function EditarDia() {
     mudou();
   };
   const remover = (id: string) => { setItens((l) => l.filter((i) => i.id !== id)); mudou(); };
-  const alternarGrupo = (g: string) => { setGrupos((l) => (l.includes(g) ? l.filter((x) => x !== g) : [...l, g])); mudou(); };
 
-  const adicionar = (ids: string[]) => {
-    setItens((l) => [
-      ...l,
-      ...ids.map((exercicio_id) => {
-        const tempo = porId(exercicio_id)?.medida === 'tempo';
-        return { id: novoId(), exercicio_id, series: 3, repeticoes: tempo ? '30 s' : '12', carga: null, descanso: 60 };
-      }),
-    ]);
-    mudou();
-    setSeletor(false);
-  };
-
-  const jaNoDia = useMemo(() => new Set(itens.map((i) => i.exercicio_id)), [itens]);
-  const proximo = dia < 7 ? dia + 1 : 1;
   const garantirSalvo = async () => { if (!salvo) await salvarAgora(); };
   const irPara = async (d: number) => {
     await garantirSalvo();
     router.replace({ pathname: '/treino/dia/[dia]', params: { dia: String(d) } });
+  };
+  // Escolher exercícios é no Montar (com os vídeos), já aberto neste dia
+  const irMontar = async () => {
+    await garantirSalvo();
+    router.navigate({ pathname: '/montar', params: { dia: String(dia), t: String(Date.now()) } });
   };
 
   return (
@@ -123,13 +104,7 @@ export default function EditarDia() {
             <Text style={s.rotulo}>Nome do treino</Text>
             <TextInput value={nome} onChangeText={(t) => { setNome(t); mudou(); }} placeholder={nomeAuto(grupos) || 'Ex.: Pernas e glúteo'}
               placeholderTextColor={cores.texto3} style={s.input} />
-          </View>
-
-          <View style={{ gap: 8 }}>
-            <Text style={s.rotulo}>Grupos musculares do dia <Text style={s.cinza}>· filtram a lista de exercícios</Text></Text>
-            <View style={s.grupos}>
-              {todosGrupos.map((g) => <Chip key={g.nome} texto={g.nome} ativo={grupos.includes(g.nome)} onPress={() => alternarGrupo(g.nome)} />)}
-            </View>
+            <Text style={s.cinza}>Se deixar em branco, o nome segue os grupos dos exercícios{grupos.length ? ` (${nomeAuto(grupos)})` : ''}.</Text>
           </View>
 
           <View style={s.linhaTitulo}>
@@ -141,8 +116,8 @@ export default function EditarDia() {
             <View style={s.vazio}>
               <Icone nome="treinos" tamanho={28} cor={cores.texto3} />
               <Text style={s.vazioTexto}>
-                {grupos.length ? `Agora adicione os exercícios de ${grupos.join(', ')}.` : 'Escolha os grupos acima e adicione os exercícios.'}
-                {'\n'}Sem exercícios, este dia fica como descanso.
+                Este dia ainda não tem exercícios.{'\n'}Toque em Adicionar exercícios para escolher pelos vídeos.
+                {'\n'}Sem exercícios, {NOMES_DIAS[dia].toLowerCase()} fica como descanso.
               </Text>
             </View>
           )}
@@ -161,7 +136,7 @@ export default function EditarDia() {
                     <Pressable onPress={() => mover(i, -1)} style={[s.acao, i === 0 && { opacity: 0.35 }]} hitSlop={2} accessibilityLabel="Subir"><Text style={s.acaoTexto}>↑</Text></Pressable>
                     <Pressable onPress={() => mover(i, 1)} style={[s.acao, i === itens.length - 1 && { opacity: 0.35 }]} hitSlop={2} accessibilityLabel="Descer"><Text style={s.acaoTexto}>↓</Text></Pressable>
                   </View>
-                  <Pressable onPress={() => remover(it.id)} style={[s.acao, { alignSelf: 'flex-start' }]} hitSlop={4} accessibilityLabel="Remover"><Icone nome="fechar" tamanho={16} cor="#C2410C" /></Pressable>
+                  <Pressable onPress={() => remover(it.id)} style={[s.acao, { alignSelf: 'flex-start' }]} hitSlop={4} accessibilityLabel="Remover"><Icone nome="fechar" tamanho={16} cor={cores.perigo} /></Pressable>
                 </View>
                 <View style={s.controles}>
                   <Contador rotulo="Séries" valor={it.series} min={1} max={12} largura={34} onMudar={(v) => atualizar(it.id, { series: v ?? 1 })} />
@@ -192,14 +167,12 @@ export default function EditarDia() {
             );
           })}
 
-          <Botao texto="+ Adicionar exercícios" tipo="contorno" onPress={() => setSeletor(true)} />
+          <Botao texto="+ Adicionar exercícios" tipo="contorno" onPress={irMontar} />
 
           <View style={{ gap: 10, marginTop: 8 }}>
-            <Botao texto={`Pronto, ir para ${NOMES_DIAS[proximo].toLowerCase()}`} onPress={() => irPara(proximo)} />
             {itens.length > 0 && (
-              <Botao texto="Começar este treino agora" tipo="lima" onPress={async () => { await garantirSalvo(); router.push({ pathname: '/treino/executar', params: { dia: String(dia) } }); }} />
+              <Botao texto="▶  Começar este treino" tipo="lima" onPress={async () => { await garantirSalvo(); router.push({ pathname: '/treino/executar', params: { dia: String(dia) } }); }} />
             )}
-            <Botao texto="Concluir e voltar" tipo="contorno" onPress={async () => { await garantirSalvo(); if (router.canGoBack()) router.back(); else router.replace('/treinos'); }} />
             {(itens.length > 0 || nome) && (
               <Text onPress={() => setLimpar(true)} style={s.limpar}>Deixar {NOMES_DIAS[dia].toLowerCase()} como descanso</Text>
             )}
@@ -207,11 +180,10 @@ export default function EditarDia() {
         </ScrollView>
       </KeyboardAvoidingView>
 
-      <SeletorExercicios visivel={seletor} gruposDoDia={grupos} jaNoDia={jaNoDia} onFechar={() => setSeletor(false)} onAdicionar={adicionar} />
       <Confirmar visivel={limpar} titulo={`Deixar ${NOMES_DIAS[dia].toLowerCase()} como descanso?`}
         texto="Os exercícios deste dia serão removidos. O histórico de treinos feitos continua guardado." confirmar="Sim, limpar o dia" perigo
         onCancelar={() => setLimpar(false)}
-        onConfirmar={() => { setItens([]); setNome(''); setGrupos([]); mudou(); setLimpar(false); }} />
+        onConfirmar={() => { setItens([]); setNome(''); mudou(); setLimpar(false); }} />
     </SafeAreaView>
   );
 }
@@ -220,7 +192,7 @@ const s = StyleSheet.create({
   salvo: { width: 70, textAlign: 'right', fontFamily: fontes.semi, fontSize: 12, color: '#2E9E4F' },
   dias: { flexDirection: 'row', gap: 6, paddingHorizontal: 20, paddingBottom: 6 },
   diaChip: { flex: 1, height: 52, borderRadius: 14, backgroundColor: cores.cartao, borderWidth: 1, borderColor: cores.borda, alignItems: 'center', justifyContent: 'center', gap: 4 },
-  diaChipAtivo: { backgroundColor: cores.escuro, borderColor: cores.escuro },
+  diaChipAtivo: { backgroundColor: cores.roxo, borderColor: cores.roxo },
   diaChipTexto: { fontFamily: fontes.semi, fontSize: 13, color: cores.texto },
   pontinho: { width: 6, height: 6, borderRadius: 3 },
   conteudo: { padding: 20, gap: 16, paddingBottom: 48 },
