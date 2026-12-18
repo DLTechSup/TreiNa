@@ -38,7 +38,7 @@ export default function TreinaMulher() {
           <View style={s.focos}>
             {focos.map((f) => (
               <Pressable key={f.nome} style={({ pressed }) => [s.foco, pressed && { opacity: 0.7 }]}
-                onPress={() => router.navigate({ pathname: '/biblioteca', params: { foco: f.nome } })}>
+                onPress={() => router.navigate({ pathname: '/montar', params: { foco: f.nome, t: String(Date.now()) } })}>
                 <Text style={s.focoNome}>{NOME_FOCO[f.nome]}</Text>
                 <Text style={s.focoTotal}>{f.total} exerc.</Text>
               </Pressable>

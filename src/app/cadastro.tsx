@@ -77,7 +77,7 @@ export default function Cadastro() {
           <View style={{ gap: 10, marginTop: 12 }}>
             <Botao texto="Ver planos indicados para mim" tipo="lima" onPress={() => router.replace('/treino/planos')} />
             <Botao texto="Montar meu treino do zero" tipo="contorno"
-              onPress={() => router.replace({ pathname: '/treino/dia/[dia]', params: { dia: '1' } })} />
+              onPress={() => router.replace({ pathname: '/montar', params: { dia: '1' } })} />
             <Pressable onPress={() => router.replace('/')} style={{ padding: 12, alignItems: 'center' }}>
               <Text style={{ fontFamily: fontes.semi, color: cores.roxoTexto }}>Ir para o início</Text>
             </Pressable>
