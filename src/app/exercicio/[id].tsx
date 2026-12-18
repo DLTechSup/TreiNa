@@ -56,7 +56,7 @@ function Ficha({ id }: { id: string }) {
         titulo={e.grupo}
         direita={
           <BotaoIcone rotulo={favorito ? 'Remover dos favoritos' : 'Favoritar'} onPress={() => alternarFavorito(e.id)}>
-            <Icone nome="estrela" tamanho={20} cor={favorito ? cores.roxo : cores.texto} preenchido={favorito} />
+            <Icone nome="estrela" tamanho={20} cor={favorito ? cores.roxoTexto : cores.texto} preenchido={favorito} />
           </BotaoIcone>
         }
       />
@@ -152,7 +152,7 @@ const s = StyleSheet.create({
   infoRotulo: { fontFamily: fontes.regular, fontSize: 13, color: cores.texto2 },
   infoValor: { flex: 1, textAlign: 'right', fontFamily: fontes.semi, fontSize: 13, color: cores.texto },
   gradeVar: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  verTodas: { fontFamily: fontes.semi, fontSize: 13, color: cores.roxo, paddingVertical: 4 },
+  verTodas: { fontFamily: fontes.semi, fontSize: 13, color: cores.roxoTexto, paddingVertical: 4 },
   modalFundo: { flex: 1, backgroundColor: 'rgba(22,22,29,0.5)', justifyContent: 'flex-end', alignItems: 'center' },
   modalPainel: { width: '100%', maxWidth: 560, backgroundColor: cores.cartao, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 28, gap: 6 },
   diaLinha: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 8, borderRadius: 10 },
@@ -172,8 +172,8 @@ const s = StyleSheet.create({
     fontFamily: fontes.media, fontSize: 12, color: cores.texto, backgroundColor: cores.cartao, borderWidth: 1, borderColor: cores.borda,
     paddingHorizontal: 10, paddingVertical: 4, borderRadius: raio.pill, overflow: 'hidden',
   },
-  tagRoxa: { backgroundColor: cores.lilas, borderColor: cores.lilas, color: cores.roxoEscuro, fontFamily: fontes.semi },
-  tagLima: { backgroundColor: cores.lima, borderColor: cores.lima, fontFamily: fontes.semi },
+  tagRoxa: { backgroundColor: cores.lilas, borderColor: cores.lilas, color: cores.roxoTexto, fontFamily: fontes.semi },
+  tagLima: { backgroundColor: cores.lima, borderColor: cores.lima, color: cores.tinta, fontFamily: fontes.semi },
   texto: { fontFamily: fontes.regular, fontSize: 14, color: cores.texto, lineHeight: 20 },
   negrito: { fontFamily: fontes.negrito },
   cinza: { fontFamily: fontes.regular, color: cores.texto2 },
