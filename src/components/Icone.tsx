@@ -3,7 +3,7 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 export type NomeIcone =
   | 'inicio' | 'biblioteca' | 'treinos' | 'historico' | 'perfil'
-  | 'busca' | 'estrela' | 'voltar' | 'info' | 'alerta' | 'check' | 'fechar' | 'seta' | 'mulher' | 'nuvem' | 'telaCheia';
+  | 'busca' | 'estrela' | 'voltar' | 'info' | 'alerta' | 'check' | 'fechar' | 'seta' | 'mulher' | 'nuvem' | 'telaCheia' | 'montar' | 'mais';
 
 type Props = { nome: NomeIcone; tamanho?: number; cor?: string; preenchido?: boolean; espessura?: number };
 
@@ -53,6 +53,13 @@ export function Icone({ nome, tamanho = 24, cor = cores.texto, preenchido = fals
       )}
       {nome === 'alerta' && <Path {...p} d="M12 4l9 16H3zM12 10v4M12 17v.5" />}
       {nome === 'check' && <Path {...p} d="M5 12l5 5 9-10" />}
+      {nome === 'mais' && <Path {...p} d="M12 5v14M5 12h14" />}
+      {nome === 'montar' && (
+        <>
+          <Rect {...p} x={3.5} y={3.5} width={17} height={17} rx={5} />
+          <Path {...p} d="M12 8.5v7M8.5 12h7" />
+        </>
+      )}
       {nome === 'fechar' && <Path {...p} d="M6 6l12 12M18 6L6 18" />}
       {nome === 'mulher' && (
         <>
