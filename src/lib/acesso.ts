@@ -1,98 +1,58 @@
 /*
- * Acesso ao app: só entra quem estiver logado com uma conta Google LIBERADA
- * (lista de e-mails no Supabase, tabela "acesso_liberado").
+ * Acesso ao app (aberto para qualquer pessoa):
+ * - Sem conta: usa o app normalmente e os dados ficam salvos só neste aparelho.
+ * - Com a conta Google: além do aparelho, os treinos também vão para o backup na nuvem.
  *
- * - Sem internet (academia): vale a última confirmação feita neste aparelho.
- * - Prévia no computador (localhost): dá para entrar sem conta, só para olhar.
+ * A tela de entrada aparece só na primeira vez. Depois de escolher (ou de já ter entrado com o Google
+ * neste aparelho), o app abre direto — inclusive sem internet e depois de "Sair" da conta.
  */
 import { useEffect, useState } from 'react';
 
 import { useConta } from '@/db/nuvem';
 import { nuvemConfigurada, supabase } from '@/lib/supabase';
 
-export type Acesso = 'carregando' | 'sem-login' | 'conferindo' | 'liberado' | 'negado' | 'sem-internet' | 'previa';
+export type Acesso = 'carregando' | 'sem-login' | 'liberado';
 
-const chave = (uid: string) => `treina_acesso_${uid}`;
-function ler(guardado: 'local' | 'sessao', k: string) {
+const USAR_NO_APARELHO = 'treina_usar_no_aparelho';
+
+function lerLocal(k: string) {
   try {
-    const s = guardado === 'local' ? globalThis.localStorage : globalThis.sessionStorage;
-    return s ? s.getItem(k) : null;
+    return globalThis.localStorage ? globalThis.localStorage.getItem(k) : null;
   } catch {
     return null;
   }
 }
-function gravar(guardado: 'local' | 'sessao', k: string, v: string | null) {
+function gravarLocal(k: string, v: string) {
   try {
-    const s = guardado === 'local' ? globalThis.localStorage : globalThis.sessionStorage;
-    if (!s) return;
-    if (v == null) s.removeItem(k);
-    else s.setItem(k, v);
+    globalThis.localStorage?.setItem(k, v);
   } catch {
-    /* navegador sem armazenamento: só não lembra */
+    /* navegador sem armazenamento: só não lembra a escolha */
   }
-}
-
-/** Prévia só no computador (localhost), nunca no site publicado. */
-export function ehComputadorLocal() {
-  const host = globalThis.location?.hostname ?? '';
-  return /^(localhost|127\.0\.0\.1|\[::1\])$/.test(host);
 }
 
 export function useAcesso() {
   const conta = useConta();
-  const [estado, setEstado] = useState<Acesso>('carregando');
-  const [tentativa, setTentativa] = useState(0);
-  const [previa, setPrevia] = useState(() => ehComputadorLocal() && ler('sessao', 'treina_previa') === '1');
+  const [noAparelho, setNoAparelho] = useState(() => lerLocal(USAR_NO_APARELHO) === '1');
   const uid = conta.usuario?.id;
 
+  // Quem já entrou com o Google neste aparelho continua no app mesmo se sair da conta
   useEffect(() => {
-    if (!nuvemConfigurada || !supabase) {
-      setEstado('liberado');
-      return;
+    if (uid && !noAparelho) {
+      gravarLocal(USAR_NO_APARELHO, '1');
+      setNoAparelho(true);
     }
-    if (previa) {
-      setEstado('previa');
-      return;
-    }
-    if (!conta.pronto) {
-      setEstado('carregando');
-      return;
-    }
-    if (!uid) {
-      setEstado('sem-login');
-      return;
-    }
-    let vivo = true;
-    const jaLiberado = ler('local', chave(uid)) === '1';
-    setEstado(jaLiberado ? 'liberado' : 'conferindo');
-    supabase.rpc('treina_tem_acesso').then(({ data, error }) => {
-      if (!vivo) return;
-      if (error) {
-        // Lista de acesso ainda não criada no Supabase: o app continua aberto como antes
-        if (error.code === 'PGRST202') {
-          setEstado('liberado');
-          return;
-        }
-        if (!jaLiberado) setEstado('sem-internet'); // sem internet e nunca conferido neste aparelho
-        return;
-      }
-      if (data === true) {
-        gravar('local', chave(uid), '1');
-        setEstado('liberado');
-      } else {
-        gravar('local', chave(uid), null);
-        setEstado('negado');
-      }
-    });
-    return () => { vivo = false; };
-  }, [conta.pronto, uid, previa, tentativa]);
+  }, [uid, noAparelho]);
+
+  let estado: Acesso;
+  if (!nuvemConfigurada || !supabase || noAparelho || uid) estado = 'liberado';
+  else if (!conta.pronto) estado = 'carregando';
+  else estado = 'sem-login';
 
   return {
     estado,
-    tentarDeNovo: () => setTentativa((t) => t + 1),
-    entrarNaPrevia: () => {
-      gravar('sessao', 'treina_previa', '1');
-      setPrevia(true);
+    continuarSemConta: () => {
+      gravarLocal(USAR_NO_APARELHO, '1');
+      setNoAparelho(true);
     },
   };
 }

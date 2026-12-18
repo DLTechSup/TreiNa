@@ -78,12 +78,12 @@ export async function verificarFonte(): Promise<Fonte> {
     }
   }
   if (!supabase) return 'indisponivel';
-  const { data } = await supabase.auth.getSession();
-  if (!data.session) return 'sem-login';
+  // A pasta dos vídeos é aberta para quem usa o app (com ou sem conta)
   const pasta = exerciciosVideo[0]?.video?.split('/')[0] ?? '';
   const { data: lista, error } = await supabase.storage.from(PASTA_NUVEM).list(pasta, { limit: 1 });
-  if (error || !lista?.length) return 'sem-acesso';
-  return 'nuvem';
+  if (!error && lista?.length) return 'nuvem';
+  const { data } = await supabase.auth.getSession();
+  return data.session ? 'sem-acesso' : 'sem-login';
 }
 
 // Lembra a fonte por 1 minuto (evita perguntar ao servidor a cada vídeo)
