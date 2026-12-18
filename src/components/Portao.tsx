@@ -7,7 +7,7 @@ import { Icone } from '@/components/Icone';
 import { MarcaTreiNa } from '@/components/pecas';
 import { cores, fontes, raio } from '@/constants/tema';
 import { useConta } from '@/db/nuvem';
-import { ehComputadorLocal, useAcesso, type Acesso } from '@/lib/acesso';
+import { useAcesso } from '@/lib/acesso';
 
 const PONTOS = [
   'Exercícios de academia com vídeo e dica de execução',
@@ -27,7 +27,7 @@ function LogoGoogle() {
   );
 }
 
-/** Só mostra o app para quem entrou com uma conta Google liberada. Os outros veem só a tela de entrada. */
+/** Tela de entrada (só na primeira vez): entrar com o Google ou continuar sem conta. */
 function dentroDeOutroSite() {
   try {
     return typeof window !== 'undefined' && window.top !== window.self;
@@ -37,7 +37,7 @@ function dentroDeOutroSite() {
 }
 
 export function Portao({ children }: { children: ReactNode }) {
-  const { estado, tentarDeNovo, entrarNaPrevia } = useAcesso();
+  const { estado, continuarSemConta } = useAcesso();
   // Proteção contra "clickjacking": se alguém colocar o TreiNa dentro de outro site, ele não aparece
   const [emMoldura] = useState(dentroDeOutroSite);
   useEffect(() => {
@@ -49,8 +49,8 @@ export function Portao({ children }: { children: ReactNode }) {
     }
   }, [emMoldura]);
   if (emMoldura) return null;
-  if (estado === 'liberado' || estado === 'previa') return <>{children}</>;
-  if (estado === 'carregando' || estado === 'conferindo') {
+  if (estado === 'liberado') return <>{children}</>;
+  if (estado === 'carregando') {
     return (
       <View style={[s.tela, { alignItems: 'center', justifyContent: 'center', gap: 14 }]}>
         <MarcaTreiNa tamanho={64} />
@@ -58,10 +58,10 @@ export function Portao({ children }: { children: ReactNode }) {
       </View>
     );
   }
-  return <TelaEntrada estado={estado} tentarDeNovo={tentarDeNovo} entrarNaPrevia={entrarNaPrevia} />;
+  return <TelaEntrada continuarSemConta={continuarSemConta} />;
 }
 
-/** Erro que o Google/Supabase devolve no endereço (ex.: conta não cadastrada). */
+/** Erro que o Google/Supabase devolve no endereço (ex.: login cancelado). */
 function erroNoEndereco() {
   const loc = globalThis.location;
   if (!loc) return null;
@@ -69,23 +69,14 @@ function erroNoEndereco() {
   return params.get('error_description') || params.get('error');
 }
 
-function TelaEntrada({ estado, tentarDeNovo, entrarNaPrevia }: { estado: Acesso; tentarDeNovo: () => void; entrarNaPrevia: () => void }) {
+function TelaEntrada({ continuarSemConta }: { continuarSemConta: () => void }) {
   const conta = useConta();
   const [erroLogin] = useState(erroNoEndereco);
-  const [previaDisponivel, setPreviaDisponivel] = useState(false);
 
   useEffect(() => {
     // limpa o erro do endereço para não aparecer de novo ao recarregar
     if (erroLogin && globalThis.history?.replaceState) globalThis.history.replaceState(null, '', globalThis.location.pathname);
   }, [erroLogin]);
-
-  useEffect(() => {
-    if (!ehComputadorLocal()) return;
-    const base = (process.env.EXPO_BASE_URL ?? '').replace(/\/$/, '');
-    fetch(`${base}/_videos_locais/ok`, { cache: 'no-store' }).then((r) => setPreviaDisponivel(r.ok)).catch(() => {});
-  }, []);
-
-  const negado = estado === 'negado' || (estado === 'sem-login' && !!erroLogin);
 
   return (
     <SafeAreaView style={s.tela}>
@@ -106,53 +97,32 @@ function TelaEntrada({ estado, tentarDeNovo, entrarNaPrevia }: { estado: Acesso;
         </View>
 
         <View style={{ gap: 12 }}>
-          {negado && (
+          {erroLogin ? (
             <View style={s.bloqueio}>
-              <Text style={s.bloqueioTitulo}>Acesso não liberado</Text>
-              <Text style={s.bloqueioTexto}>
-                {estado === 'negado' && conta.usuario?.email
-                  ? `A conta ${conta.usuario.email} não tem acesso ao TreiNa.`
-                  : 'Esta conta Google não tem acesso ao TreiNa.'}
-              </Text>
+              <Text style={s.bloqueioTitulo}>Não deu para entrar com o Google</Text>
+              <Text style={s.bloqueioTexto}>Tente de novo ou continue sem conta: dá para entrar com o Google depois, no Perfil.</Text>
             </View>
-          )}
-          {estado === 'sem-internet' && (
-            <View style={s.bloqueio}>
-              <Text style={s.bloqueioTitulo}>Sem internet</Text>
-              <Text style={s.bloqueioTexto}>Conecte à internet uma vez para confirmar o seu acesso.</Text>
-            </View>
-          )}
+          ) : null}
 
-          {estado === 'sem-internet' ? (
-            <Pressable onPress={tentarDeNovo} accessibilityRole="button" style={({ pressed }) => [s.google, pressed && { opacity: 0.8 }]}>
-              <Text style={s.googleTexto}>Tentar de novo</Text>
-            </Pressable>
-          ) : estado === 'negado' ? (
-            <Pressable onPress={conta.sair} accessibilityRole="button" style={({ pressed }) => [s.google, pressed && { opacity: 0.8 }]}>
-              <LogoGoogle />
-              <Text style={s.googleTexto}>Entrar com outra conta</Text>
-            </Pressable>
-          ) : (
-            <Pressable onPress={conta.entrar} disabled={conta.entrando} accessibilityRole="button"
-              style={({ pressed }) => [s.google, (pressed || conta.entrando) && { opacity: 0.8 }]}>
-              {conta.entrando ? <ActivityIndicator color={cores.texto} /> : <LogoGoogle />}
-              <Text style={s.googleTexto}>{conta.entrando ? 'Abrindo o Google…' : 'Entrar com Google'}</Text>
-            </Pressable>
-          )}
+          <Pressable onPress={conta.entrar} disabled={conta.entrando} accessibilityRole="button"
+            style={({ pressed }) => [s.google, (pressed || conta.entrando) && { opacity: 0.8 }]}>
+            {conta.entrando ? <ActivityIndicator color={cores.texto} /> : <LogoGoogle />}
+            <Text style={s.googleTexto}>{conta.entrando ? 'Abrindo o Google…' : 'Entrar com Google'}</Text>
+          </Pressable>
+
+          <Pressable onPress={continuarSemConta} accessibilityRole="button"
+            style={({ pressed }) => [s.semConta, pressed && { opacity: 0.7 }]}>
+            <Text style={s.semContaTexto}>Continuar sem conta</Text>
+          </Pressable>
 
           <View style={s.aviso}>
             <Text style={s.avisoTexto}>
-              🔒 <Text style={{ fontFamily: fontes.negrito, color: cores.textoClaro }}>Acesso restrito.</Text> Entre com a conta Google
-              liberada. Ela também guarda os seus treinos para você não perder nada se trocar de celular.
+              <Text style={{ fontFamily: fontes.negrito, color: cores.textoClaro }}>Sem conta</Text>, seus treinos ficam salvos neste aparelho.{' '}
+              <Text style={{ fontFamily: fontes.negrito, color: cores.textoClaro }}>Com o Google</Text>, eles também ficam guardados na nuvem
+              para você não perder nada se trocar de celular. Dá para entrar com o Google depois, no Perfil.
             </Text>
           </View>
-          {conta.mensagem && !negado ? <Text style={s.erro}>{conta.mensagem}</Text> : null}
-
-          {previaDisponivel && (
-            <Pressable onPress={entrarNaPrevia} style={s.semConta} accessibilityRole="button">
-              <Text style={s.semContaTexto}>Ver a prévia sem conta (só neste computador)</Text>
-            </Pressable>
-          )}
+          {conta.mensagem && !erroLogin ? <Text style={s.erro}>{conta.mensagem}</Text> : null}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -177,7 +147,7 @@ const s = StyleSheet.create({
   aviso: { borderRadius: raio.m, borderWidth: 1, borderColor: cores.escuro3, padding: 12 },
   avisoTexto: { fontFamily: fontes.regular, fontSize: 12, color: cores.textoClaro2, lineHeight: 18 },
   erro: { fontFamily: fontes.media, fontSize: 12, color: '#FFB4A2', textAlign: 'center' },
-  semConta: { height: 50, alignItems: 'center', justifyContent: 'center' },
-  semContaTexto: { fontFamily: fontes.semi, fontSize: 15, color: cores.lima },
+  semConta: { height: 54, borderRadius: raio.m, borderWidth: 1.5, borderColor: cores.lima, alignItems: 'center', justifyContent: 'center' },
+  semContaTexto: { fontFamily: fontes.semi, fontSize: 16, color: cores.lima },
   rodape: { fontFamily: fontes.regular, fontSize: 11, color: cores.textoClaro2, textAlign: 'center', lineHeight: 16, marginTop: -6 },
 });
