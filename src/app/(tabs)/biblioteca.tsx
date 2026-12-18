@@ -231,7 +231,7 @@ const s = StyleSheet.create({
   ativos: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' },
   ativo: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 12, paddingRight: 10, height: 32, borderRadius: raio.pill, backgroundColor: cores.roxo },
   ativoTexto: { fontFamily: fontes.semi, fontSize: 13, color: cores.textoClaro },
-  limparTudo: { fontFamily: fontes.semi, fontSize: 13, color: cores.roxo, padding: 6 },
+  limparTudo: { fontFamily: fontes.semi, fontSize: 13, color: cores.roxoTexto, padding: 6 },
   secao: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, backgroundColor: cores.fundo, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 6 },
   secaoTitulo: { flex: 1, fontFamily: fontes.negrito, fontSize: 15, color: cores.texto },
   secaoTotal: { fontFamily: fontes.regular, fontSize: 12, color: cores.texto2 },

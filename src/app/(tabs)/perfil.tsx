@@ -6,8 +6,9 @@ import { useRouter } from 'expo-router';
 import { CartaoNuvem } from '@/components/CartaoNuvem';
 import { CartaoVideos } from '@/components/CartaoVideos';
 import { Icone } from '@/components/Icone';
+import { Segmentado } from '@/components/pecas';
 import { Botao, Chip, Titulo } from '@/components/ui';
-import { cores, fontes, raio } from '@/constants/tema';
+import { cores, fontes, modoTema, raio, trocarTema, type ModoTema } from '@/constants/tema';
 import { calcularImc, perfilVazio, useDados, type Perfil } from '@/db/banco';
 
 const OBJETIVOS = ['Emagrecer', 'Ganhar massa', 'Condicionamento', 'Mobilidade'];
@@ -21,6 +22,24 @@ const numero = (t: string) => {
   return Number.isFinite(n) && n > 0 ? n : null;
 };
 const texto = (n: number | null) => (n === null ? '' : String(n).replace('.', ','));
+
+/** Tema claro (padrão) ou escuro, salvo neste aparelho. */
+function CartaoAparencia() {
+  const [escolha, setEscolha] = useState<ModoTema>(modoTema);
+  const [aviso, setAviso] = useState('');
+  const mudar = (m: ModoTema) => {
+    if (m === escolha) return;
+    setEscolha(m);
+    if (!trocarTema(m)) setAviso('Pronto! O novo tema aparece quando você abrir o app de novo.');
+  };
+  return (
+    <View style={s.cartaoTema}>
+      <Text style={s.cartaoTemaTitulo}>Aparência</Text>
+      <Segmentado opcoes={[{ valor: 'claro', texto: 'Claro' }, { valor: 'escuro', texto: 'Escuro' }]} valor={escolha} onMudar={mudar} />
+      <Text style={s.cartaoTemaDica}>{aviso || 'O app começa no claro. A escolha fica salva neste celular.'}</Text>
+    </View>
+  );
+}
 
 export default function TelaPerfil() {
   const router = useRouter();
@@ -66,6 +85,7 @@ export default function TelaPerfil() {
             </View>
           </View>
 
+          <CartaoAparencia />
           <CartaoNuvem />
           <CartaoVideos sempre />
 
@@ -153,4 +173,7 @@ const s = StyleSheet.create({
   linha3: { flexDirection: 'row', gap: 8 },
   mulher: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: cores.lilas, borderRadius: raio.m, padding: 14 },
   mulherTexto: { flex: 1, fontFamily: fontes.semi, fontSize: 13, color: cores.roxoEscuro },
+  cartaoTema: { backgroundColor: cores.cartao, borderRadius: raio.g, borderWidth: 1, borderColor: cores.borda, padding: 16, gap: 10 },
+  cartaoTemaTitulo: { fontFamily: fontes.negrito, fontSize: 15, color: cores.texto },
+  cartaoTemaDica: { fontFamily: fontes.regular, fontSize: 12, color: cores.texto2, lineHeight: 17 },
 });

@@ -23,7 +23,7 @@ export default function LayoutAbas() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: cores.roxo,
+        tabBarActiveTintColor: cores.roxoTexto,
         tabBarInactiveTintColor: cores.texto2,
         tabBarLabelStyle: { fontFamily: fontes.semi, fontSize: 11 },
         tabBarStyle: {

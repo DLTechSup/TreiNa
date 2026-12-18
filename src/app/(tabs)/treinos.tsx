@@ -84,7 +84,7 @@ export default function Treinos() {
                   accessibilityLabel={`${NOMES_DIAS[d.dia]}: ${temTreino ? d.nome : 'descanso'}`}>
                   <View style={[s.sigla, ehHoje && { backgroundColor: cores.roxo }, feitos.has(d.dia) && { backgroundColor: cores.lima }]}>
                     {feitos.has(d.dia)
-                      ? <Icone nome="check" tamanho={18} cor={cores.texto} espessura={3} />
+                      ? <Icone nome="check" tamanho={18} cor={cores.tinta} espessura={3} />
                       : <Text style={[s.siglaTexto, ehHoje && { color: cores.textoClaro }]}>{SIGLAS_DIAS[d.dia]}</Text>}
                   </View>
                   <View style={{ flex: 1, gap: 2 }}>

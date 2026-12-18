@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 
@@ -59,7 +60,7 @@ export default function Inicio() {
         <View style={s.topo}>
           <View style={s.marca}>
             <MarcaTreiNa tamanho={34} />
-            <Text style={s.marcaTexto}>Trei<Text style={{ color: cores.roxo }}>Na</Text></Text>
+            <Text style={s.marcaTexto}>Trei<Text style={{ color: cores.roxoTexto }}>Na</Text></Text>
           </View>
           <Pressable onPress={() => router.navigate('/perfil')} accessibilityRole="button" accessibilityLabel="Abrir perfil" style={s.avatar}>
             <Text style={s.avatarTexto}>{(primeiroNome[0] ?? 'T').toUpperCase()}</Text>
@@ -76,13 +77,18 @@ export default function Inicio() {
 
         {/* Treino de hoje */}
         <View style={s.cartaoEscuro}>
+          <Svg width={190} height={190} viewBox="0 0 190 190" style={s.aneis} pointerEvents="none">
+            <Circle cx={95} cy={95} r={93} stroke="rgba(255,255,255,0.32)" strokeWidth={2} fill="none" />
+            <Circle cx={95} cy={95} r={66} stroke="rgba(255,255,255,0.32)" strokeWidth={2} fill="none" />
+            <Circle cx={95} cy={95} r={39} stroke="rgba(255,255,255,0.32)" strokeWidth={2} fill="none" />
+          </Svg>
           {vazia ? (
             <>
               <Text style={s.selo}>SEU TREINO</Text>
               <Text style={s.escuroTitulo}>Monte o treino da sua semana</Text>
               <Text style={s.escuroTexto}>Escolha um plano pronto para o seu objetivo ou monte dia por dia, com os exercícios, séries, carga e descanso.</Text>
-              <Botao texto="Ver planos para mim" tipo="lima" onPress={() => router.push('/treino/planos')} />
-              <Botao texto="Montar do zero" tipo="contorno" corTexto={cores.textoClaro} style={{ borderColor: cores.escuro3 }}
+              <Botao texto="Ver planos para mim" corTexto={cores.textoClaro} style={s.botaoHero} onPress={() => router.push('/treino/planos')} />
+              <Botao texto="Montar do zero" tipo="contorno" corTexto={cores.tinta} style={{ borderColor: cores.tinta }}
                 onPress={() => router.push({ pathname: '/treino/dia/[dia]', params: { dia: '1' } })} />
             </>
           ) : treinoHoje.itens.length ? (
@@ -94,7 +100,7 @@ export default function Inicio() {
                 {treinoHoje.itens.slice(0, 5).map((it) => <Miniatura key={it.id} id={it.exercicio_id} tamanho={48} raioBorda={10} />)}
                 {treinoHoje.itens.length > 5 && <View style={s.mais}><Text style={s.maisTexto}>+{treinoHoje.itens.length - 5}</Text></View>}
               </View>
-              <Botao texto={feitosSemana.has(dHoje) ? 'Treinar de novo' : '▶  Começar o treino'} tipo="lima"
+              <Botao texto={feitosSemana.has(dHoje) ? 'Treinar de novo' : '▶  Começar o treino'} corTexto={cores.textoClaro} style={s.botaoHero}
                 onPress={() => router.push({ pathname: '/treino/executar', params: { dia: String(dHoje) } })} />
             </>
           ) : (
@@ -104,7 +110,7 @@ export default function Inicio() {
               <Text style={s.escuroTexto}>
                 {proximo ? `Próximo treino: ${NOMES_DIAS[proximo].toLowerCase()} — ${semana[proximo - 1].nome}.` : ''} Quer treinar mesmo assim? Escolha um dia da semana.
               </Text>
-              <Botao texto="Ver minha semana" tipo="lima" onPress={() => router.navigate('/treinos')} />
+              <Botao texto="Ver minha semana" corTexto={cores.textoClaro} style={s.botaoHero} onPress={() => router.navigate('/treinos')} />
             </>
           )}
         </View>
@@ -117,9 +123,9 @@ export default function Inicio() {
               const feito = feitosSemana.has(d);
               return (
                 <View key={d} style={s.semanaDia}>
-                  <Text style={[s.semanaSigla, d === dHoje && { color: cores.roxo, fontFamily: fontes.negrito }]}>{SIGLAS_DIAS[d]}</Text>
+                  <Text style={[s.semanaSigla, d === dHoje && { color: cores.roxoTexto, fontFamily: fontes.negrito }]}>{SIGLAS_DIAS[d]}</Text>
                   <View style={[s.semanaBola, tem && s.semanaBolaTreino, feito && s.semanaBolaFeito, d === dHoje && !feito && s.semanaHoje]}>
-                    {feito ? <Icone nome="check" tamanho={14} cor={cores.texto} espessura={3} /> : tem ? <View style={s.semanaPonto} /> : null}
+                    {feito ? <Icone nome="check" tamanho={14} cor={cores.tinta} espessura={3} /> : tem ? <View style={s.semanaPonto} /> : null}
                   </View>
                 </View>
               );
@@ -175,13 +181,15 @@ const s = StyleSheet.create({
   avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: cores.roxo, alignItems: 'center', justifyContent: 'center' },
   avatarTexto: { color: cores.textoClaro, fontFamily: fontes.negrito, fontSize: 17 },
   data: { fontFamily: fontes.regular, fontSize: 13, color: cores.texto2 },
-  cartaoEscuro: { backgroundColor: cores.escuro, borderRadius: raio.g, padding: 18, gap: 10 },
-  selo: { alignSelf: 'flex-start', backgroundColor: cores.lilas, color: cores.roxoEscuro, fontFamily: fontes.negrito, fontSize: 11, letterSpacing: 0.6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: raio.pill, overflow: 'hidden' },
-  escuroTitulo: { fontFamily: fontes.titulo, fontSize: 22, color: cores.textoClaro, letterSpacing: -0.3 },
-  escuroTexto: { fontFamily: fontes.regular, fontSize: 13, color: cores.textoClaro2, lineHeight: 19, marginBottom: 2 },
+  cartaoEscuro: { backgroundColor: cores.lima, borderRadius: 28, padding: 20, gap: 10, overflow: 'hidden' },
+  aneis: { position: 'absolute', right: -64, top: -96 },
+  botaoHero: { backgroundColor: cores.tinta, height: 56, borderRadius: 18 },
+  selo: { alignSelf: 'flex-start', borderWidth: 1.5, borderColor: cores.tinta, color: cores.tinta, fontFamily: fontes.negrito, fontSize: 11, letterSpacing: 1, paddingHorizontal: 10, paddingVertical: 4, borderRadius: raio.pill, overflow: 'hidden' },
+  escuroTitulo: { fontFamily: fontes.titulo, fontSize: 30, lineHeight: 33, color: cores.tinta, letterSpacing: -0.8 },
+  escuroTexto: { fontFamily: fontes.media, fontSize: 14, color: cores.tinta, opacity: 0.82, lineHeight: 20, marginBottom: 2 },
   miniaturas: { flexDirection: 'row', gap: 6, marginBottom: 4 },
-  mais: { width: 48, height: 48, borderRadius: 10, backgroundColor: cores.escuro2, alignItems: 'center', justifyContent: 'center' },
-  maisTexto: { fontFamily: fontes.semi, color: cores.textoClaro },
+  mais: { width: 48, height: 48, borderRadius: 10, backgroundColor: 'rgba(0,0,0,0.14)', alignItems: 'center', justifyContent: 'center' },
+  maisTexto: { fontFamily: fontes.semi, color: cores.tinta },
   semana: { flexDirection: 'row', justifyContent: 'space-between', backgroundColor: cores.cartao, borderWidth: 1, borderColor: cores.borda, borderRadius: raio.g, paddingVertical: 12, paddingHorizontal: 10 },
   semanaDia: { alignItems: 'center', gap: 6, flex: 1 },
   semanaSigla: { fontFamily: fontes.media, fontSize: 12, color: cores.texto2 },

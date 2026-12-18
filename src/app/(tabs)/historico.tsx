@@ -75,7 +75,7 @@ export default function Historico() {
         <ScrollView contentContainerStyle={s.conteudo}>
           <Titulo>Histórico</Titulo>
           <View style={s.vazio}>
-            <Icone nome="historico" tamanho={36} cor={cores.roxo} />
+            <Icone nome="historico" tamanho={36} cor={cores.roxoTexto} />
             <Text style={s.vazioTitulo}>Seu histórico começa no primeiro treino</Text>
             <Text style={s.vazioTexto}>
               Aqui aparecem os dias que você treinou, o calendário do mês, cada exercício com as cargas, a sua sequência de dias e a evolução e os recordes de carga.
@@ -194,7 +194,7 @@ function CartaoSessao({ sessao: x, onPress, mostrarData }: { sessao: ResumoSessa
   const hora = new Date(x.iniciado_em);
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [s.sessao, pressed && { opacity: 0.85 }]} accessibilityRole="button">
-      <View style={s.sessaoIcone}><Icone nome="check" tamanho={18} cor={cores.texto} espessura={3} /></View>
+      <View style={s.sessaoIcone}><Icone nome="check" tamanho={18} cor={cores.tinta} espessura={3} /></View>
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={s.sessaoNome} numberOfLines={1}>{x.nome || 'Treino'}</Text>
         <Text style={s.sessaoInfo}>
@@ -225,7 +225,7 @@ function Calendario({
         return (
           <Pressable key={i} style={s.calCelula} onPress={() => treinou && onEscolher(chave)} disabled={!treinou}>
             <View style={[s.calDia, treinou && s.calTreino, ativo && s.calAtivo, chave === hoje && !treinou && s.calHoje]}>
-              <Text style={[s.calNum, treinou && { fontFamily: fontes.negrito, color: cores.texto }, ativo && { color: cores.textoClaro }]}>{d}</Text>
+              <Text style={[s.calNum, treinou && { fontFamily: fontes.negrito, color: cores.tinta }, ativo && { color: cores.textoClaro }]}>{d}</Text>
             </View>
           </Pressable>
         );
@@ -261,7 +261,7 @@ const s = StyleSheet.create({
   exLinha: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: cores.cartao, borderWidth: 1, borderColor: cores.borda, borderRadius: raio.m, padding: 10 },
   exNome: { fontFamily: fontes.semi, fontSize: 14, color: cores.texto },
   exInfo: { fontFamily: fontes.regular, fontSize: 11, color: cores.texto2, marginTop: 2 },
-  exRecorde: { fontFamily: fontes.titulo, fontSize: 16, color: cores.roxo },
+  exRecorde: { fontFamily: fontes.titulo, fontSize: 16, color: cores.roxoTexto },
   cinza: { fontFamily: fontes.regular, fontSize: 13, color: cores.texto2 },
   vazio: { alignItems: 'center', gap: 12, padding: 24, backgroundColor: cores.cartao, borderRadius: raio.g, borderWidth: 1, borderColor: cores.borda },
   vazioTitulo: { fontFamily: fontes.titulo, fontSize: 18, color: cores.texto, textAlign: 'center' },
