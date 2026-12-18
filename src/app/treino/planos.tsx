@@ -59,8 +59,8 @@ export default function Planos() {
 
         <View style={s.proprio}>
           <Text style={s.nome}>Prefere montar o seu?</Text>
-          <Text style={s.desc}>Escolha os dias, os grupos musculares e os exercícios um por um.</Text>
-          <Botao texto="Montar meu treino do zero" tipo="contorno" onPress={() => router.push({ pathname: '/treino/dia/[dia]', params: { dia: '1' } })} />
+          <Text style={s.desc}>Escolha o dia, toque no grupo muscular e adicione os exercícios pelos vídeos.</Text>
+          <Botao texto="Montar do meu jeito" tipo="contorno" onPress={() => router.navigate({ pathname: '/montar', params: { dia: '1', t: String(Date.now()) } })} />
         </View>
       </ScrollView>
     </SafeAreaView>
