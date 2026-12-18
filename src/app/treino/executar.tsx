@@ -311,7 +311,7 @@ export default function Executar() {
                 const atual = comecou && i + 1 === serie && !feita;
                 return (
                   <View key={i} style={[s.bolinha, feita && s.bolinhaFeita, atual && s.bolinhaAtual]}>
-                    {feita ? <Icone nome="check" tamanho={14} cor={cores.texto} espessura={3} /> : <Text style={[s.bolinhaTexto, atual && { color: cores.textoClaro }]}>{i + 1}</Text>}
+                    {feita ? <Icone nome="check" tamanho={14} cor={cores.tinta} espessura={3} /> : <Text style={[s.bolinhaTexto, atual && { color: cores.textoClaro }]}>{i + 1}</Text>}
                   </View>
                 );
               })}
@@ -458,7 +458,7 @@ function Resumo({
   }
   return (
     <ScrollView contentContainerStyle={s.inicio}>
-      <View style={s.trofeu}><Icone nome="check" tamanho={40} cor={cores.texto} espessura={3} /></View>
+      <View style={s.trofeu}><Icone nome="check" tamanho={40} cor={cores.tinta} espessura={3} /></View>
       <Text style={[s.grande, { textAlign: 'center' }]}>{feitas.length ? 'Treino concluído!' : 'Treino encerrado'}</Text>
       <Text style={[s.claro, { textAlign: 'center' }]}>
         {feitas.length ? (duracaoS == null ? 'Salvando no histórico…' : `${nome} · salvo no histórico ✓`) : 'Nenhuma série feita, nada foi salvo.'}
@@ -563,8 +563,8 @@ const s = StyleSheet.create({
   numValor: { fontFamily: fontes.titulo, fontSize: 22, color: cores.textoClaro },
   numRotulo: { fontFamily: fontes.regular, fontSize: 12, color: cores.textoClaro2 },
   recordes: { backgroundColor: cores.lima, borderRadius: raio.g, padding: 14, gap: 4 },
-  recordeTitulo: { fontFamily: fontes.negrito, fontSize: 15, color: cores.texto },
-  recordeLinha: { fontFamily: fontes.media, fontSize: 13, color: cores.texto },
+  recordeTitulo: { fontFamily: fontes.negrito, fontSize: 15, color: cores.tinta },
+  recordeLinha: { fontFamily: fontes.media, fontSize: 13, color: cores.tinta },
   tempoLinha: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 6, paddingVertical: 4 },
   tempoValor: { fontFamily: fontes.semi, fontSize: 13, color: cores.lima },
 });
