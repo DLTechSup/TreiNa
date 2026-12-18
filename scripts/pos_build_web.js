@@ -42,8 +42,8 @@ const manifest = {
   scope: `${base}/`,
   display: 'standalone',
   orientation: 'portrait',
-  background_color: '#F5F4F0',
-  theme_color: '#16161D',
+  background_color: '#FBF4EE',
+  theme_color: '#FF5B35',
   icons: [
     { src: `${base}/icones/icone-192.png`, sizes: '192x192', type: 'image/png', purpose: 'any' },
     { src: `${base}/icones/icone-512.png`, sizes: '512x512', type: 'image/png', purpose: 'any' },
@@ -54,7 +54,7 @@ fs.writeFileSync(path.join(dist, 'manifest.webmanifest'), JSON.stringify(manifes
 
 const tags = [
   `<link rel="manifest" href="${base}/manifest.webmanifest" />`,
-  '<meta name="theme-color" content="#16161D" />',
+  '<meta name="theme-color" content="#FBF4EE" />',
   '<meta name="mobile-web-app-capable" content="yes" />',
   '<meta name="apple-mobile-web-app-capable" content="yes" />',
   '<meta name="apple-mobile-web-app-status-bar-style" content="default" />',
@@ -105,7 +105,7 @@ const tagsSeguranca = [
 ].join('\n    ');
 
 // Celular: ocupa a tela toda (iPhone com notch/barra de gestos), sem zoom estranho e sem "flash" azul ao tocar
-const cssCelular = '<style id="treina-celular">html,body{background:#F5F4F0;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:none}*{-webkit-tap-highlight-color:transparent}input,textarea{font-size:16px}</style>';
+const cssCelular = '<style id="treina-celular">html,body{background:#FBF4EE;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:none}*{-webkit-tap-highlight-color:transparent}input,textarea{font-size:16px}</style>';
 
 let html = fs.readFileSync(indexPath, 'utf8');
 html = html.replace(/<html lang="[^"]*"/, '<html lang="pt-BR"');
