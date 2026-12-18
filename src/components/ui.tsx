@@ -22,7 +22,7 @@ export function Rotulo({ children, style }: { children: ReactNode; style?: Style
 export function Logo({ tamanho = 20, claro = false }: { tamanho?: number; claro?: boolean }) {
   return (
     <Text style={[estilos.logo, { fontSize: tamanho, color: claro ? cores.textoClaro : cores.texto }]}>
-      Trei<Text style={{ color: claro ? cores.lima : cores.roxo }}>Na</Text>
+      Trei<Text style={{ color: claro ? cores.lima : cores.roxoTexto }}>Na</Text>
     </Text>
   );
 }
@@ -69,7 +69,7 @@ type BotaoProps = {
 
 export function Botao({ texto, onPress, tipo = 'principal', style, desativado, corTexto }: BotaoProps) {
   const fundo = tipo === 'principal' ? cores.roxo : tipo === 'lima' ? cores.lima : 'transparent';
-  const cor = corTexto ?? (tipo === 'principal' ? cores.textoClaro : cores.texto);
+  const cor = corTexto ?? (tipo === 'principal' ? cores.textoClaro : tipo === 'lima' ? cores.tinta : cores.texto);
   return (
     <Pressable
       onPress={onPress}
@@ -119,7 +119,7 @@ export const LinhaExercicio = memo(function LinhaExercicio({ exercicio: e, favor
   return (
     <Pressable
       onPress={() => router.push({ pathname: '/exercicio/[id]', params: { id: e.id } })}
-      style={({ pressed }) => [estilos.linha, pressed && { backgroundColor: '#FAFAF7' }]}
+      style={({ pressed }) => [estilos.linha, pressed && { backgroundColor: cores.cinza }]}
       accessibilityRole="button"
       accessibilityLabel={e.nome}>
       {/* tocar na foto abre o vídeo em tela cheia; no resto da linha, abre o exercício */}
@@ -132,7 +132,7 @@ export const LinhaExercicio = memo(function LinhaExercicio({ exercicio: e, favor
       </View>
       <Pressable onPress={() => onFavorito(e.id)} hitSlop={10} accessibilityRole="button"
         accessibilityLabel={favorito ? 'Remover dos favoritos' : 'Favoritar'} style={estilos.linhaEstrela}>
-        <Icone nome="estrela" tamanho={20} cor={favorito ? cores.roxo : '#B4B2AA'} preenchido={favorito} />
+        <Icone nome="estrela" tamanho={20} cor={favorito ? cores.roxoTexto : cores.texto3} preenchido={favorito} />
       </Pressable>
     </Pressable>
   );

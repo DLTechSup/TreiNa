@@ -1,3 +1,4 @@
+import { cores } from '@/constants/tema';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 export type NomeIcone =
@@ -7,7 +8,7 @@ export type NomeIcone =
 type Props = { nome: NomeIcone; tamanho?: number; cor?: string; preenchido?: boolean; espessura?: number };
 
 /** Ícones de traço desenhados em SVG (os mesmos do design). */
-export function Icone({ nome, tamanho = 24, cor = '#16161D', preenchido = false, espessura = 2 }: Props) {
+export function Icone({ nome, tamanho = 24, cor = cores.texto, preenchido = false, espessura = 2 }: Props) {
   const p = { stroke: cor, strokeWidth: espessura, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
   return (
     <Svg width={tamanho} height={tamanho} viewBox="0 0 24 24">

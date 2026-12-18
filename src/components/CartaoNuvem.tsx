@@ -31,8 +31,8 @@ const TEXTO_STATUS: Record<StatusNuvem, string> = {
 
 const COR_STATUS: Record<StatusNuvem, string> = {
   desligado: cores.texto3,
-  verificando: cores.roxo,
-  salvando: cores.roxo,
+  verificando: cores.roxoTexto,
+  salvando: cores.roxoTexto,
   ok: '#2E9E4F',
   offline: '#C77700',
   erro: '#C2410C',
@@ -63,7 +63,7 @@ export function CartaoNuvem() {
         <Text style={s.titulo}>Backup na nuvem</Text>
         {c.usuario && (
           <View style={s.status}>
-            {ocupado ? <ActivityIndicator size="small" color={cores.roxo} /> : <View style={[s.ponto, { backgroundColor: COR_STATUS[c.status] }]} />}
+            {ocupado ? <ActivityIndicator size="small" color={cores.roxoTexto} /> : <View style={[s.ponto, { backgroundColor: COR_STATUS[c.status] }]} />}
             <Text style={[s.statusTexto, { color: COR_STATUS[c.status] }]}>{TEXTO_STATUS[c.status]}</Text>
           </View>
         )}

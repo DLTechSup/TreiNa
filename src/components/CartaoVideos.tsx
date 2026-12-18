@@ -67,7 +67,7 @@ const s = StyleSheet.create({
   titulo: { fontFamily: fontes.titulo, fontSize: 19, color: cores.textoClaro },
   texto: { fontFamily: fontes.regular, fontSize: 13, color: cores.textoClaro2, lineHeight: 19 },
   linha: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: cores.cartao, borderRadius: raio.m, borderWidth: 1, borderColor: cores.borda, padding: 14 },
-  ok: { width: 32, height: 32, borderRadius: 16, backgroundColor: cores.lima, textAlign: 'center', lineHeight: 32, fontFamily: fontes.negrito, color: cores.texto, overflow: 'hidden' },
+  ok: { width: 32, height: 32, borderRadius: 16, backgroundColor: cores.lima, textAlign: 'center', lineHeight: 32, fontFamily: fontes.negrito, color: cores.tinta, overflow: 'hidden' },
   linhaTitulo: { fontFamily: fontes.semi, fontSize: 14, color: cores.texto },
   linhaTexto: { fontFamily: fontes.regular, fontSize: 12, color: cores.texto2, marginTop: 2 },
   seta: { fontSize: 22, color: cores.texto2 },

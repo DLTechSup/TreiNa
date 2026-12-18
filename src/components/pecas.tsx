@@ -33,7 +33,7 @@ export function Confirmar({
         <Pressable style={s.caixa} onPress={() => {}}>
           <Text style={s.caixaTitulo}>{titulo}</Text>
           {texto ? <Text style={s.caixaTexto}>{texto}</Text> : null}
-          <Botao texto={confirmar} onPress={onConfirmar} style={perigo ? { backgroundColor: '#C2410C' } : undefined} />
+          <Botao texto={confirmar} onPress={onConfirmar} style={perigo ? { backgroundColor: cores.perigo } : undefined} />
           <Botao texto={cancelar} tipo="contorno" onPress={onCancelar} />
         </Pressable>
       </Pressable>
@@ -99,7 +99,7 @@ export function Segmentado<T extends string>({
   );
 }
 
-export function BarraProgresso({ valor, cor = cores.roxo, fundo = cores.cinza, altura = 6 }: { valor: number; cor?: string; fundo?: string; altura?: number }) {
+export function BarraProgresso({ valor, cor = cores.roxoTexto, fundo = cores.cinza, altura = 6 }: { valor: number; cor?: string; fundo?: string; altura?: number }) {
   return (
     <View style={{ height: altura, borderRadius: altura, backgroundColor: fundo, overflow: 'hidden' }}>
       <View style={{ width: `${Math.max(0, Math.min(1, valor)) * 100}%`, height: '100%', backgroundColor: cor, borderRadius: altura }} />
@@ -137,7 +137,7 @@ const s = StyleSheet.create({
   rotulo: { fontFamily: fontes.media, fontSize: 11, color: cores.texto2 },
   contador: { flexDirection: 'row', alignItems: 'center', backgroundColor: cores.fundo, borderRadius: 12, borderWidth: 1, borderColor: cores.borda, height: 42 },
   contBotao: { width: 36, height: 40, alignItems: 'center', justifyContent: 'center' },
-  contSinal: { fontFamily: fontes.negrito, fontSize: 20, color: cores.roxo },
+  contSinal: { fontFamily: fontes.negrito, fontSize: 20, color: cores.roxoTexto },
   contValor: { textAlign: 'center', fontFamily: fontes.negrito, fontSize: 16, color: cores.texto, paddingVertical: 0, height: 40 },
   contSufixo: { fontFamily: fontes.media, fontSize: 12, color: cores.texto2, marginLeft: -4 },
   seg: { flexDirection: 'row', backgroundColor: cores.cinza, borderRadius: raio.pill, padding: 3 },
@@ -150,7 +150,7 @@ const s = StyleSheet.create({
   numeroRotulo: { fontFamily: fontes.regular, fontSize: 11, color: cores.texto2 },
   secaoTopo: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   secaoTitulo: { fontFamily: fontes.titulo, fontSize: 17, color: cores.texto },
-  secaoAcao: { fontFamily: fontes.semi, fontSize: 13, color: cores.roxo, padding: 4 },
+  secaoAcao: { fontFamily: fontes.semi, fontSize: 13, color: cores.roxoTexto, padding: 4 },
 });
 
 /**

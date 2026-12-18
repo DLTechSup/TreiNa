@@ -83,14 +83,14 @@ function TelaEntrada({ continuarSemConta }: { continuarSemConta: () => void }) {
       <ScrollView contentContainerStyle={s.conteudo}>
         <View style={s.marca}>
           <MarcaTreiNa tamanho={88} />
-          <Text style={s.nome}>Trei<Text style={{ color: cores.lima }}>Na</Text></Text>
+          <Text style={s.nome}>Trei<Text style={{ color: cores.roxoTexto }}>Na</Text></Text>
           <Text style={s.frase}>Seu treino de academia,{'\n'}do seu jeito.</Text>
         </View>
 
         <View style={s.pontos}>
           {PONTOS.map((p) => (
             <View key={p} style={s.ponto}>
-              <View style={s.check}><Icone nome="check" tamanho={14} cor={cores.texto} espessura={3} /></View>
+              <View style={s.check}><Icone nome="check" tamanho={14} cor={cores.tinta} espessura={3} /></View>
               <Text style={s.pontoTexto}>{p}</Text>
             </View>
           ))}
@@ -106,7 +106,7 @@ function TelaEntrada({ continuarSemConta }: { continuarSemConta: () => void }) {
 
           <Pressable onPress={conta.entrar} disabled={conta.entrando} accessibilityRole="button"
             style={({ pressed }) => [s.google, (pressed || conta.entrando) && { opacity: 0.8 }]}>
-            {conta.entrando ? <ActivityIndicator color={cores.texto} /> : <LogoGoogle />}
+            {conta.entrando ? <ActivityIndicator color="#1F1F1F" /> : <LogoGoogle />}
             <Text style={s.googleTexto}>{conta.entrando ? 'Abrindo o Google…' : 'Entrar com Google'}</Text>
           </Pressable>
 
@@ -117,8 +117,8 @@ function TelaEntrada({ continuarSemConta }: { continuarSemConta: () => void }) {
 
           <View style={s.aviso}>
             <Text style={s.avisoTexto}>
-              <Text style={{ fontFamily: fontes.negrito, color: cores.textoClaro }}>Sem conta</Text>, seus treinos ficam salvos neste aparelho.{' '}
-              <Text style={{ fontFamily: fontes.negrito, color: cores.textoClaro }}>Com o Google</Text>, eles também ficam guardados na nuvem
+              <Text style={{ fontFamily: fontes.negrito, color: cores.texto }}>Sem conta</Text>, seus treinos ficam salvos neste aparelho.{' '}
+              <Text style={{ fontFamily: fontes.negrito, color: cores.texto }}>Com o Google</Text>, eles também ficam guardados na nuvem
               para você não perder nada se trocar de celular. Dá para entrar com o Google depois, no Perfil.
             </Text>
           </View>
@@ -130,24 +130,24 @@ function TelaEntrada({ continuarSemConta }: { continuarSemConta: () => void }) {
 }
 
 const s = StyleSheet.create({
-  bloqueio: { backgroundColor: '#3A1D17', borderRadius: raio.m, padding: 14, gap: 4 },
-  bloqueioTitulo: { fontFamily: fontes.negrito, fontSize: 15, color: '#FFB4A2' },
-  bloqueioTexto: { fontFamily: fontes.media, fontSize: 13, color: cores.textoClaro, lineHeight: 19 },
-  tela: { flex: 1, backgroundColor: cores.escuro },
+  bloqueio: { backgroundColor: cores.alertaFundo, borderRadius: raio.m, padding: 14, gap: 4 },
+  bloqueioTitulo: { fontFamily: fontes.negrito, fontSize: 15, color: cores.perigo },
+  bloqueioTexto: { fontFamily: fontes.media, fontSize: 13, color: cores.alertaTexto, lineHeight: 19 },
+  tela: { flex: 1, backgroundColor: cores.fundo },
   conteudo: { flexGrow: 1, padding: 24, gap: 28, justifyContent: 'center', paddingBottom: 32 },
   marca: { alignItems: 'center', gap: 10, marginTop: 12 },
-  nome: { fontFamily: fontes.titulo, fontSize: 40, color: cores.textoClaro, letterSpacing: -1 },
-  frase: { fontFamily: fontes.semi, fontSize: 18, color: cores.textoClaro2, textAlign: 'center', lineHeight: 25 },
-  pontos: { gap: 12, backgroundColor: cores.escuro2, borderRadius: raio.g, padding: 16 },
+  nome: { fontFamily: fontes.titulo, fontSize: 44, color: cores.texto, letterSpacing: -1.4 },
+  frase: { fontFamily: fontes.semi, fontSize: 18, color: cores.texto2, textAlign: 'center', lineHeight: 25 },
+  pontos: { gap: 12, backgroundColor: cores.cartao, borderWidth: 1, borderColor: cores.borda, borderRadius: raio.g, padding: 16 },
   ponto: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
   check: { width: 22, height: 22, borderRadius: 11, backgroundColor: cores.lima, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
-  pontoTexto: { flex: 1, fontFamily: fontes.media, fontSize: 14, color: cores.textoClaro, lineHeight: 20 },
-  google: { height: 54, borderRadius: raio.m, backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  pontoTexto: { flex: 1, fontFamily: fontes.media, fontSize: 14, color: cores.texto, lineHeight: 20 },
+  google: { height: 54, borderRadius: raio.m, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: cores.borda, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   googleTexto: { fontFamily: fontes.semi, fontSize: 16, color: '#1F1F1F' },
-  aviso: { borderRadius: raio.m, borderWidth: 1, borderColor: cores.escuro3, padding: 12 },
-  avisoTexto: { fontFamily: fontes.regular, fontSize: 12, color: cores.textoClaro2, lineHeight: 18 },
-  erro: { fontFamily: fontes.media, fontSize: 12, color: '#FFB4A2', textAlign: 'center' },
-  semConta: { height: 54, borderRadius: raio.m, borderWidth: 1.5, borderColor: cores.lima, alignItems: 'center', justifyContent: 'center' },
-  semContaTexto: { fontFamily: fontes.semi, fontSize: 16, color: cores.lima },
-  rodape: { fontFamily: fontes.regular, fontSize: 11, color: cores.textoClaro2, textAlign: 'center', lineHeight: 16, marginTop: -6 },
+  aviso: { borderRadius: raio.m, borderWidth: 1, borderColor: cores.borda, padding: 12 },
+  avisoTexto: { fontFamily: fontes.regular, fontSize: 12, color: cores.texto2, lineHeight: 18 },
+  erro: { fontFamily: fontes.media, fontSize: 12, color: cores.perigo, textAlign: 'center' },
+  semConta: { height: 54, borderRadius: raio.m, backgroundColor: cores.lima, alignItems: 'center', justifyContent: 'center' },
+  semContaTexto: { fontFamily: fontes.semi, fontSize: 16, color: cores.tinta },
+  rodape: { fontFamily: fontes.regular, fontSize: 11, color: cores.texto2, textAlign: 'center', lineHeight: 16, marginTop: -6 },
 });
