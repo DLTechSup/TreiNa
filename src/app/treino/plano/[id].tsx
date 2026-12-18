@@ -73,7 +73,7 @@ export default function VerPlano() {
       <View style={s.rodape}>
         <Botao texto={aplicando ? 'Aplicando…' : 'Usar este plano na minha semana'} desativado={aplicando}
           onPress={() => (temSemana ? setConfirmar(true) : aplicar())} />
-        <Botao texto="Não, quero montar o meu" tipo="contorno" onPress={() => router.push({ pathname: '/treino/dia/[dia]', params: { dia: '1' } })} />
+        <Botao texto="Não, quero montar o meu" tipo="contorno" onPress={() => router.navigate({ pathname: '/montar', params: { dia: '1', t: String(Date.now()) } })} />
       </View>
 
       <Confirmar visivel={confirmar} titulo="Trocar a sua semana por este plano?"
