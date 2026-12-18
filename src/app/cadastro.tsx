@@ -65,21 +65,21 @@ export default function Cadastro() {
   if (passo === TOTAL) {
     const nome = p.nome.trim().split(' ')[0];
     return (
-      <SafeAreaView style={[s.tela, { backgroundColor: cores.escuro }]}>
+      <SafeAreaView style={s.tela}>
         <ScrollView contentContainerStyle={[s.conteudo, { justifyContent: 'center', flexGrow: 1 }]}>
           <View style={{ alignItems: 'center', gap: 12 }}>
             <MarcaTreiNa tamanho={72} />
-            <Text style={[s.titulo, { color: cores.textoClaro, textAlign: 'center' }]}>Tudo pronto, {nome}!</Text>
-            <Text style={[s.sub, { color: cores.textoClaro2, textAlign: 'center' }]}>
+            <Text style={[s.titulo, { textAlign: 'center' }]}>Tudo pronto, {nome}!</Text>
+            <Text style={[s.sub, { textAlign: 'center' }]}>
               Agora vamos montar o seu treino da semana. Você pode começar com um plano pronto para o seu objetivo ({p.objetivo?.toLowerCase()}) ou montar do seu jeito.
             </Text>
           </View>
           <View style={{ gap: 10, marginTop: 12 }}>
             <Botao texto="Ver planos indicados para mim" tipo="lima" onPress={() => router.replace('/treino/planos')} />
-            <Botao texto="Montar meu treino do zero" tipo="contorno" corTexto={cores.textoClaro} style={{ borderColor: cores.escuro3 }}
+            <Botao texto="Montar meu treino do zero" tipo="contorno"
               onPress={() => router.replace({ pathname: '/treino/dia/[dia]', params: { dia: '1' } })} />
             <Pressable onPress={() => router.replace('/')} style={{ padding: 12, alignItems: 'center' }}>
-              <Text style={{ fontFamily: fontes.semi, color: cores.lima }}>Ir para o início</Text>
+              <Text style={{ fontFamily: fontes.semi, color: cores.roxoTexto }}>Ir para o início</Text>
             </Pressable>
           </View>
         </ScrollView>
@@ -194,7 +194,7 @@ function Opcao({ titulo, texto, ativo, onPress }: { titulo: string; texto: strin
         <Text style={[s.opcaoTitulo, ativo && { color: cores.textoClaro }]}>{titulo}</Text>
         <Text style={[s.opcaoTexto, ativo && { color: cores.lilas }]}>{texto}</Text>
       </View>
-      <View style={[s.radio, ativo && s.radioAtivo]}>{ativo && <Icone nome="check" tamanho={14} cor={cores.texto} espessura={3} />}</View>
+      <View style={[s.radio, ativo && s.radioAtivo]}>{ativo && <Icone nome="check" tamanho={14} cor={cores.tinta} espessura={3} />}</View>
     </Pressable>
   );
 }

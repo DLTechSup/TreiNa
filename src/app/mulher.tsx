@@ -56,7 +56,7 @@ export default function TreinaMulher() {
               const e = porId(it.id);
               if (!e) return null;
               return (
-                <Pressable key={`${it.id}-${i}`} style={({ pressed }) => [s.item, pressed && { backgroundColor: '#FAFAF7' }]}
+                <Pressable key={`${it.id}-${i}`} style={({ pressed }) => [s.item, pressed && { backgroundColor: cores.cinza }]}
                   onPress={() => router.push({ pathname: '/exercicio/[id]', params: { id: it.id } })}>
                   <Miniatura id={it.id} tamanho={48} />
                   <View style={{ flex: 1 }}>
@@ -93,7 +93,7 @@ const s = StyleSheet.create({
   alternador: { flexDirection: 'row', backgroundColor: cores.cinza, borderRadius: 12, padding: 3, gap: 3 },
   opcao: { flex: 1, height: 40, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
   opcaoAtiva: { backgroundColor: cores.cartao },
-  opcaoTexto: { fontFamily: fontes.media, fontSize: 13, color: '#3F3F4A' },
+  opcaoTexto: { fontFamily: fontes.media, fontSize: 13, color: cores.texto2 },
   opcaoTextoAtivo: { fontFamily: fontes.semi, color: cores.texto },
   secao: { fontFamily: fontes.negrito, fontSize: 13, color: cores.texto },
   focos: { flexDirection: 'row', gap: 6 },
@@ -101,13 +101,13 @@ const s = StyleSheet.create({
   focoNome: { fontFamily: fontes.negrito, fontSize: 13, color: cores.texto },
   focoTotal: { fontFamily: fontes.regular, fontSize: 11, color: cores.texto2, marginTop: 2 },
   dia: { backgroundColor: cores.cartao, borderWidth: 1, borderColor: cores.borda, borderRadius: 16, overflow: 'hidden' },
-  diaTopo: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, backgroundColor: '#FAFAF7', borderBottomWidth: 1, borderColor: cores.borda },
-  diaSigla: { fontFamily: fontes.negrito, fontSize: 12, color: cores.roxo, width: 36 },
+  diaTopo: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, backgroundColor: cores.cinza, borderBottomWidth: 1, borderColor: cores.borda },
+  diaSigla: { fontFamily: fontes.negrito, fontSize: 12, color: cores.roxoTexto, width: 36 },
   diaTitulo: { fontFamily: fontes.semi, fontSize: 15, color: cores.texto },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: cores.borda },
   itemNome: { fontFamily: fontes.semi, fontSize: 14, color: cores.texto },
   itemInfo: { fontFamily: fontes.regular, fontSize: 12, color: cores.texto2, marginTop: 2 },
   dica: { flexDirection: 'row', gap: 10, backgroundColor: cores.lilas, borderRadius: 14, padding: 12, alignItems: 'flex-start' },
-  dicaTexto: { flex: 1, fontFamily: fontes.regular, fontSize: 13, color: '#2A1A8C', lineHeight: 19 },
+  dicaTexto: { flex: 1, fontFamily: fontes.regular, fontSize: 13, color: cores.roxoTexto, lineHeight: 19 },
   nota: { fontFamily: fontes.regular, fontSize: 12, color: cores.texto2, textAlign: 'center' },
 });

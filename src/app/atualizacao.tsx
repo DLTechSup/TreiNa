@@ -50,7 +50,7 @@ export default function Atualizacao() {
 
         {!completo && (
           <View style={{ gap: 10 }}>
-            {fonte === null && <ActivityIndicator color={cores.roxo} />}
+            {fonte === null && <ActivityIndicator color={cores.roxoTexto} />}
             {fonte === 'local' && <Text style={s.nota}>Prévia no computador: a atualização vem da pasta do seu PC.</Text>}
             {fonte === 'nuvem' && <Text style={s.nota}>Conta {usuario?.email ?? ''} ✓</Text>}
             {fonte === 'sem-login' && (
@@ -95,7 +95,7 @@ const s = StyleSheet.create({
   grande: { fontFamily: fontes.titulo, fontSize: 40, color: cores.textoClaro },
   de: { fontFamily: fontes.titulo, fontSize: 22, color: cores.textoClaro2 },
   claro: { fontFamily: fontes.regular, fontSize: 13, color: cores.textoClaro2, lineHeight: 19 },
-  erro: { fontFamily: fontes.media, fontSize: 14, color: '#C2410C', backgroundColor: '#FFF1E8', borderRadius: raio.m, padding: 12, lineHeight: 20 },
+  erro: { fontFamily: fontes.media, fontSize: 14, color: cores.perigo, backgroundColor: cores.alertaFundo, borderRadius: raio.m, padding: 12, lineHeight: 20 },
   nota: { fontFamily: fontes.media, fontSize: 14, color: cores.texto, lineHeight: 20 },
   dica: { fontFamily: fontes.regular, fontSize: 12, color: cores.texto2, lineHeight: 18 },
 });
