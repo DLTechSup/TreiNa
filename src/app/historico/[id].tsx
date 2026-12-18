@@ -110,5 +110,5 @@ const s = StyleSheet.create({
   serie: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6, borderTopWidth: StyleSheet.hairlineWidth, borderColor: cores.borda },
   serieNum: { fontFamily: fontes.media, fontSize: 13, color: cores.texto2 },
   serieValor: { fontFamily: fontes.semi, fontSize: 13, color: cores.texto },
-  apagar: { textAlign: 'center', fontFamily: fontes.semi, fontSize: 13, color: '#C2410C', padding: 12 },
+  apagar: { textAlign: 'center', fontFamily: fontes.semi, fontSize: 13, color: cores.perigo, padding: 12 },
 });
