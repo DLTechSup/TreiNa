@@ -99,10 +99,10 @@ function Grafico({ pontos }: { pontos: PontoEvolucao[] }) {
         <Line x1={mx} y1={y(min)} x2={L - 8} y2={y(min)} stroke={cores.borda} strokeDasharray="4 4" />
         <SvgText x={2} y={y(max) + 4} fontSize={10} fill={cores.texto2}>{String(max).replace('.', ',')}</SvgText>
         <SvgText x={2} y={y(min) + 4} fontSize={10} fill={cores.texto2}>{String(min).replace('.', ',')}</SvgText>
-        <Polyline points={pts} fill="none" stroke={cores.roxo} strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" />
+        <Polyline points={pts} fill="none" stroke={cores.roxoTexto} strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" />
         {pontos.map((p, i) => (
           <Circle key={p.sessao_id} cx={x(i)} cy={y(p.maior_carga as number)} r={i === pontos.length - 1 ? 5 : 3.5}
-            fill={p.maior_carga === max ? cores.lima : cores.roxo} stroke={cores.cartao} strokeWidth={1.5} />
+            fill={p.maior_carga === max ? cores.lima : cores.roxoTexto} stroke={cores.cartao} strokeWidth={1.5} />
         ))}
         <SvgText x={mx} y={A - 2} fontSize={10} fill={cores.texto2}>{dataCurta(pontos[0].data)}</SvgText>
         <SvgText x={L - 8} y={A - 2} fontSize={10} fill={cores.texto2} textAnchor="end">{dataCurta(pontos[pontos.length - 1].data)}</SvgText>
@@ -127,5 +127,5 @@ const s = StyleSheet.create({
   linha: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: cores.cartao, borderWidth: 1, borderColor: cores.borda, borderRadius: raio.m, padding: 12 },
   nota: { fontFamily: fontes.media, fontSize: 13, color: cores.roxoEscuro, marginTop: 6, lineHeight: 18 },
   linhaData: { fontFamily: fontes.semi, fontSize: 13, color: cores.texto },
-  linhaValor: { fontFamily: fontes.titulo, fontSize: 15, color: cores.roxo },
+  linhaValor: { fontFamily: fontes.titulo, fontSize: 15, color: cores.roxoTexto },
 });
