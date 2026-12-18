@@ -91,7 +91,7 @@ const s = StyleSheet.create({
   info: { fontFamily: fontes.semi, fontSize: 12, color: cores.lima },
   dia: { backgroundColor: cores.cartao, borderWidth: 1, borderColor: cores.borda, borderRadius: raio.g, padding: 14, gap: 8 },
   diaTopo: { flexDirection: 'row', justifyContent: 'space-between' },
-  diaSigla: { fontFamily: fontes.negrito, fontSize: 11, color: cores.roxo, letterSpacing: 0.6 },
+  diaSigla: { fontFamily: fontes.negrito, fontSize: 11, color: cores.roxoTexto, letterSpacing: 0.6 },
   diaMin: { fontFamily: fontes.media, fontSize: 12, color: cores.texto2 },
   diaNome: { fontFamily: fontes.titulo, fontSize: 17, color: cores.texto },
   diaGrupos: { fontFamily: fontes.regular, fontSize: 12, color: cores.texto2, marginTop: -4 },
