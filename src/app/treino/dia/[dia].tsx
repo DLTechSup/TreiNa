@@ -246,5 +246,5 @@ const s = StyleSheet.create({
   desc: { height: 32, paddingHorizontal: 12, borderRadius: raio.pill, backgroundColor: cores.fundo, borderWidth: 1, borderColor: cores.borda, justifyContent: 'center' },
   descAtivo: { backgroundColor: cores.roxo, borderColor: cores.roxo },
   descTexto: { fontFamily: fontes.semi, fontSize: 12, color: cores.texto },
-  limpar: { textAlign: 'center', fontFamily: fontes.semi, fontSize: 13, color: '#C2410C', padding: 8 },
+  limpar: { textAlign: 'center', fontFamily: fontes.semi, fontSize: 13, color: cores.perigo, padding: 8 },
 });
