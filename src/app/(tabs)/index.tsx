@@ -6,10 +6,9 @@ import { useRouter } from 'expo-router';
 
 import { CartaoVideos } from '@/components/CartaoVideos';
 import { Icone } from '@/components/Icone';
-import { MarcaTreiNa, Numero, Secao } from '@/components/pecas';
+import { MarcaTreiNa, Numero } from '@/components/pecas';
 import { Botao, Miniatura, Titulo } from '@/components/ui';
 import { cores, fontes, raio } from '@/constants/tema';
-import { grupos, porId } from '@/data';
 import { minutosEstimados } from '@/data/planos';
 import { NOMES_DIAS, SIGLAS_DIAS, diaDaSemana, useDados } from '@/db/banco';
 import { datasComTreino, sequencias, todasSessoes } from '@/db/historico';
@@ -24,11 +23,10 @@ function saudacao(d: Date) {
 export default function Inicio() {
   const router = useRouter();
   const db = useSQLiteContext();
-  const { perfil, favoritos, semana, versaoHistorico } = useDados();
+  const { perfil, semana, versaoHistorico } = useDados();
   const hoje = new Date();
   const dHoje = diaDaSemana(hoje);
   const primeiroNome = perfil.nome.split(' ')[0];
-  const favs = [...favoritos].map(porId).filter(Boolean).slice(0, 8);
   const treinoHoje = semana[dHoje - 1];
   const vazia = semana.every((d) => !d.itens.length);
 
@@ -86,10 +84,10 @@ export default function Inicio() {
             <>
               <Text style={s.selo}>SEU TREINO</Text>
               <Text style={s.escuroTitulo}>Monte o treino da sua semana</Text>
-              <Text style={s.escuroTexto}>Escolha um plano pronto para o seu objetivo ou monte dia por dia, com os exercícios, séries, carga e descanso.</Text>
+              <Text style={s.escuroTexto}>Escolha um plano pronto para o seu objetivo ou monte do seu jeito: escolha o dia, o grupo e adicione os exercícios pelos vídeos.</Text>
               <Botao texto="Ver planos para mim" corTexto={cores.textoClaro} style={s.botaoHero} onPress={() => router.push('/treino/planos')} />
-              <Botao texto="Montar do zero" tipo="contorno" corTexto={cores.tinta} style={{ borderColor: cores.tinta }}
-                onPress={() => router.push({ pathname: '/treino/dia/[dia]', params: { dia: '1' } })} />
+              <Botao texto="Montar do meu jeito" tipo="contorno" corTexto={cores.tinta} style={{ borderColor: cores.tinta }}
+                onPress={() => router.navigate({ pathname: '/montar', params: { dia: '1', t: String(Date.now()) } })} />
             </>
           ) : treinoHoje.itens.length ? (
             <>
@@ -139,35 +137,21 @@ export default function Inicio() {
           <Numero valor={ultimo ? (ultimo === chaveDia(hoje) ? 'Hoje' : dataCurta(ultimo)) : '—'} rotulo="último treino" />
         </View>
 
-        <Secao titulo="Grupos musculares" acao={{ texto: 'Biblioteca', onPress: () => router.navigate('/biblioteca') }}>
-          <View style={s.grade}>
-            {grupos.map((g) => (
-              <Pressable key={g.nome} style={({ pressed }) => [s.grupo, pressed && { opacity: 0.7 }]}
-                onPress={() => router.navigate({ pathname: '/biblioteca', params: { grupo: g.nome } })}>
-                <Text style={s.grupoNome} numberOfLines={1}>{g.nome}</Text>
-                <Text style={s.grupoTotal}>{g.total} exercícios</Text>
-              </Pressable>
-            ))}
-          </View>
-        </Secao>
-
-        <Secao titulo="Seus favoritos">
-          {favs.length === 0 ? (
-            <View style={s.vazio}>
-              <Icone nome="estrela" tamanho={20} cor={cores.texto2} />
-              <Text style={s.vazioTexto}>Toque na estrela de um exercício na Biblioteca para guardá-lo aqui.</Text>
-            </View>
-          ) : (
-            <View style={s.favs}>
-              {favs.map((e) => (
-                <Pressable key={e!.id} style={s.fav} onPress={() => router.push({ pathname: '/exercicio/[id]', params: { id: e!.id } })}>
-                  <Miniatura id={e!.id} tamanho={96} raioBorda={14} />
-                  <Text style={s.favNome} numberOfLines={2}>{e!.nome}</Text>
-                </Pressable>
-              ))}
-            </View>
-          )}
-        </Secao>
+        {/* Atalhos: montar e treinar ficam em abas separadas */}
+        <View style={s.atalhos}>
+          <Pressable onPress={() => router.navigate({ pathname: '/montar', params: { dia: String(dHoje), t: String(Date.now()) } })}
+            style={({ pressed }) => [s.atalho, pressed && { opacity: 0.85 }]} accessibilityRole="button" accessibilityLabel="Montar treino">
+            <View style={s.atalhoIcone}><Icone nome="montar" tamanho={22} cor={cores.roxoTexto} /></View>
+            <Text style={s.atalhoTitulo}>Montar treino</Text>
+            <Text style={s.atalhoTexto}>Escolha o dia e adicione os exercícios pelos vídeos</Text>
+          </Pressable>
+          <Pressable onPress={() => router.push('/treino/planos')}
+            style={({ pressed }) => [s.atalho, pressed && { opacity: 0.85 }]} accessibilityRole="button" accessibilityLabel="Planos prontos">
+            <View style={s.atalhoIcone}><Icone nome="treinos" tamanho={22} cor={cores.roxoTexto} /></View>
+            <Text style={s.atalhoTitulo}>Planos prontos</Text>
+            <Text style={s.atalhoTexto}>Semana montada para o seu objetivo, em 1 toque</Text>
+          </Pressable>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -199,7 +183,11 @@ const s = StyleSheet.create({
   semanaPonto: { width: 8, height: 8, borderRadius: 4, backgroundColor: cores.roxo },
   semanaHoje: { borderWidth: 2, borderColor: cores.roxo },
   numeros: { flexDirection: 'row', gap: 8 },
-  grade: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  atalhos: { flexDirection: 'row', gap: 10 },
+  atalho: { flex: 1, backgroundColor: cores.cartao, borderWidth: 1, borderColor: cores.borda, borderRadius: raio.g, padding: 14, gap: 4 },
+  atalhoIcone: { width: 40, height: 40, borderRadius: 12, backgroundColor: cores.lilas, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
+  atalhoTitulo: { fontFamily: fontes.titulo, fontSize: 16, color: cores.texto },
+  atalhoTexto: { fontFamily: fontes.regular, fontSize: 12, color: cores.texto2, lineHeight: 16 },
   grupo: { width: '48.5%', backgroundColor: cores.cartao, borderWidth: 1, borderColor: cores.borda, borderRadius: raio.m, paddingVertical: 12, paddingHorizontal: 14 },
   grupoNome: { fontFamily: fontes.semi, fontSize: 15, color: cores.texto },
   grupoTotal: { fontFamily: fontes.regular, fontSize: 12, color: cores.texto2, marginTop: 2 },

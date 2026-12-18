@@ -7,7 +7,7 @@ import { useDados } from '@/db/banco';
 
 const abas: { nome: string; titulo: string; icone: NomeIcone }[] = [
   { nome: 'index', titulo: 'Início', icone: 'inicio' },
-  { nome: 'biblioteca', titulo: 'Biblioteca', icone: 'biblioteca' },
+  { nome: 'montar', titulo: 'Montar', icone: 'montar' },
   { nome: 'treinos', titulo: 'Treinos', icone: 'treinos' },
   { nome: 'historico', titulo: 'Histórico', icone: 'historico' },
   { nome: 'perfil', titulo: 'Perfil', icone: 'perfil' },
